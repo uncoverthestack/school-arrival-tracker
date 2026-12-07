@@ -43,6 +43,20 @@
       "when": 1792448919700,
       "tag": "0005_amusing_vargas",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796632885736,
+      "tag": "0006_familiar_apocalypse",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796635882086,
+      "tag": "0007_sad_kingpin",
+      "breakpoints": true
     }
   ]
 }
