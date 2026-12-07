@@ -116,3 +116,40 @@ export async function sendOtpSms(phone, otp) {
   await logSubmission({ provider, messageId, brand: brand.key, phone: to, kind: 'otp' })
   return { provider, messageId }
 }
+
+/** The day after the last day of a break — when the school actually resumes. */
+function dayAfter(isoDate) {
+  const d = new Date(`${isoDate}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + 1)
+  return d.toISOString().split('T')[0]
+}
+
+function shortDate(isoDate) {
+  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+  })
+}
+
+/**
+ * Announces a school break to one parent: when it starts and when school resumes.
+ * Deliberately a separate, explicitly triggered message rather than something the
+ * daily alerts imply — a parent who stops receiving arrival alerts should be told
+ * why, or silence looks like a fault.
+ */
+export async function notifyParentSchoolBreak(phone, { schoolName, breakName, startsOn, endsOn }) {
+  const brand = resolveBrand(await getRootDomain())
+  const to = toE164(phone)
+  if (!to) throw new Error('Cannot send break notice: invalid phone number')
+
+  const prefix = schoolName?.trim() || brand.name
+  const text = `${prefix}: ${breakName} starts ${shortDate(startsOn)}. School resumes ${shortDate(dayAfter(endsOn))}. Arrival alerts pause until then.`
+
+  if (DISABLED) {
+    console.log(`[notifications disabled] would send break notice to ${to}: ${text}`)
+    return { provider: 'disabled', messageId: null, skipped: true }
+  }
+
+  const { provider, messageId } = await sendSms({ to, text, brand })
+  await logSubmission({ provider, messageId, brand: brand.key, phone: to, kind: 'break_notice' })
+  return { provider, messageId }
+}

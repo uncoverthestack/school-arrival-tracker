@@ -1,5 +1,6 @@
 import { after } from 'next/server'
 import { notifyParent } from '@/lib/notify'
+import { getActiveBreak } from '@/lib/repo/schoolBreaks'
 import { getSchool } from '@/lib/schools'
 import { checkLimit, scanLimiter } from '@/lib/ratelimit'
 import { findStudentByIdentifier } from '@/lib/repo/students'
@@ -67,7 +68,11 @@ export async function POST(request) {
     hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos',
   })
 
-  if (student.parent?.phone) {
+  // A scan still records during a break — the attendance record is the point — but the
+  // parent alert is held, which is what the school asked for when it set the break.
+  const onBreak = await getActiveBreak(school.id, today)
+
+  if (student.parent?.phone && !onBreak) {
     // after() keeps the function alive until the notification finishes. Without it the
     // serverless instance freezes the moment the response is sent, suspending the
     // in-flight request to the SMS provider — alerts then arrive minutes late when a
@@ -85,6 +90,10 @@ export async function POST(request) {
       photoUrl: student.photoUrl ?? null,
     },
     time,
-    message: `${type === 'arrival' ? 'Arrived' : 'Departed'} at ${time} — notifying parent`,
+    message: onBreak
+      // Say it on the gate screen: a silently suppressed alert is indistinguishable
+      // from a broken one.
+      ? `${type === 'arrival' ? 'Arrived' : 'Departed'} at ${time} — alerts paused (${onBreak.name})`
+      : `${type === 'arrival' ? 'Arrived' : 'Departed'} at ${time} — notifying parent`,
   })
 }

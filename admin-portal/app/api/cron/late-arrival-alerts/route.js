@@ -3,6 +3,7 @@ import { getStudentsBySchool, updateStudent } from '@/lib/repo/students'
 import { getArrivalRecordsBySchoolAndDate } from '@/lib/repo/arrivals'
 import { createWatchlistEntry } from '@/lib/repo/watchlist'
 import { notifyParentAbsent } from '@/lib/notify'
+import { getActiveBreak } from '@/lib/repo/schoolBreaks'
 
 function nowInLagos() {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -26,11 +27,21 @@ export async function GET(request) {
 
   const alerted = []
 
+  const skipped = []
+
   for (const school of schools) {
     const cutoffMinutes = school.arrivalCutoffHour * 60 + school.arrivalCutoffMinute
     if (nowMinutes < cutoffMinutes) continue // this school's cutoff hasn't passed yet today
 
     const cutoffLabel = `${String(school.arrivalCutoffHour).padStart(2, '0')}:${String(school.arrivalCutoffMinute).padStart(2, '0')}`
+
+    // Nobody is expected at the gate during a school break, so "has not arrived"
+    // is not news — it would fire for every pupil, every morning of the holidays.
+    const onBreak = await getActiveBreak(school.id, today)
+    if (onBreak) {
+      skipped.push({ school: school.name, break: onBreak.name, resumes: onBreak.endsOn })
+      continue
+    }
 
     const [allStudents, arrivalsToday] = await Promise.all([
       getStudentsBySchool(school.id),
@@ -56,5 +67,5 @@ export async function GET(request) {
     }
   }
 
-  return Response.json({ alerted })
+  return Response.json({ alerted, skipped })
 }
