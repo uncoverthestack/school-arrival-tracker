@@ -3,11 +3,16 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
-function formatRange(startsOn, endsOn) {
-  const fmt = (d) => new Date(`${d}T00:00:00`).toLocaleDateString('en-GB', {
+// Parse at local midnight, not as a bare YYYY-MM-DD, which JS reads as UTC and would
+// show the previous day for anyone behind it.
+function formatDate(day) {
+  return new Date(`${day}T00:00:00`).toLocaleDateString('en-GB', {
     day: 'numeric', month: 'short', year: 'numeric',
   })
-  return `${fmt(startsOn)} – ${fmt(endsOn)}`
+}
+
+function formatRange(startsOn, endsOn) {
+  return `${formatDate(startsOn)} – ${formatDate(endsOn)}`
 }
 
 function resumesOn(endsOn) {
@@ -22,7 +27,10 @@ export function SchoolBreaks({ breaks, today, parentCount }) {
   const [name, setName] = useState('')
   const [startsOn, setStartsOn] = useState('')
   const [endsOn, setEndsOn] = useState('')
-  const [notifyParents, setNotifyParents] = useState(true)
+  // Off by default: an announcement is irreversible and costs one SMS per parent,
+  // so it goes out only when the admin deliberately turns it on for dates they have
+  // already decided on — never as a side effect of saving a break.
+  const [notifyParents, setNotifyParents] = useState(false)
   const [notifyingId, setNotifyingId] = useState(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -30,6 +38,20 @@ export function SchoolBreaks({ breaks, today, parentCount }) {
 
   async function handleAdd(e) {
     e.preventDefault()
+
+    // Saving a break and announcing it are two different decisions. Announcing is
+    // irreversible and school-wide, so it gets the same confirmation as the button on
+    // an existing break rather than riding along silently with the save.
+    if (notifyParents && parentCount > 0) {
+      const ok = window.confirm(
+        `Text all ${parentCount} parent${parentCount === 1 ? '' : 's'} about "${name.trim()}"?\n\n` +
+        `Break starts: ${formatDate(startsOn)}\n` +
+        `School resumes: ${resumesOn(endsOn)}\n\n` +
+        `This can only be sent once. Check the dates before continuing.`
+      )
+      if (!ok) return
+    }
+
     setError('')
     setNotice('')
     setSaving(true)
@@ -54,7 +76,7 @@ export function SchoolBreaks({ breaks, today, parentCount }) {
     const resumes = resumesOn(b.endsOn)
     const ok = window.confirm(
       `Text all ${parentCount} parents about "${b.name}"?\n\n` +
-      `Break starts: ${formatRange(b.startsOn, b.endsOn).split(' – ')[0]}\n` +
+      `Break starts: ${formatDate(b.startsOn)}\n` +
       `School resumes: ${resumes}\n\n` +
       `This can only be sent once. Check the dates before continuing.`
     )
