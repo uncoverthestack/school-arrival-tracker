@@ -3,6 +3,7 @@ import { getStudentsBySchool, updateStudent } from '@/lib/repo/students'
 import { getArrivalRecordsBySchoolAndDate } from '@/lib/repo/arrivals'
 import { createWatchlistEntry } from '@/lib/repo/watchlist'
 import { notifyParentNotCheckedOut } from '@/lib/notify'
+import { getActiveBreak } from '@/lib/repo/schoolBreaks'
 
 function nowInLagos() {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -25,8 +26,16 @@ export async function GET(request) {
   const schools = await getActiveSchools()
 
   const alerted = []
+  const skipped = []
 
   for (const school of schools) {
+    // No pupils are at school during a break, so nobody can fail to check out.
+    const onBreak = await getActiveBreak(school.id, today)
+    if (onBreak) {
+      skipped.push({ school: school.name, break: onBreak.name, resumes: onBreak.endsOn })
+      continue
+    }
+
     const cutoffMinutes = school.departureCutoffHour * 60 + school.departureCutoffMinute
     if (nowMinutes < cutoffMinutes) continue // this school's departure cutoff hasn't passed yet today
 
@@ -48,7 +57,7 @@ export async function GET(request) {
       if (!s.parent?.phone) continue
 
       try {
-        await notifyParentNotCheckedOut(s.parent.phone, s.name, cutoffLabel)
+        await notifyParentNotCheckedOut(s.parent.phone, s.name, cutoffLabel, school.name)
         await updateStudent(s.id, school.id, { lastLateDepartureAlertDate: today })
         await createWatchlistEntry({ schoolId: school.id, studentId: s.id, reason: 'not_departed', date: today })
         alerted.push({ school: school.name, student: s.name })
@@ -58,5 +67,5 @@ export async function GET(request) {
     }
   }
 
-  return Response.json({ alerted })
+  return Response.json({ alerted, skipped })
 }

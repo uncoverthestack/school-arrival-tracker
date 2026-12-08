@@ -1,4 +1,4 @@
-import { eq, and } from 'drizzle-orm'
+import { and, eq, isNotNull, ne } from 'drizzle-orm'
 import { db } from '../db'
 import { parents } from '../schema'
 import { toE164 } from '../validation'
@@ -40,4 +40,14 @@ export async function updateParent(id, updates) {
 
 export async function setParentPhoneVerified(id, verified = true) {
   return updateParent(id, { phoneVerified: verified })
+}
+
+/**
+ * Distinct contactable parents for a school — used for school-wide announcements.
+ * Siblings already share one parent record, so nobody is messaged twice.
+ */
+export async function getContactableParentsBySchool(schoolId) {
+  return db.select({ id: parents.id, phone: parents.phone })
+    .from(parents)
+    .where(and(eq(parents.schoolId, schoolId), isNotNull(parents.phone), ne(parents.phone, '')))
 }
