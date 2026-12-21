@@ -49,7 +49,7 @@ export function WhyUs() {
         >
           {WHY_US.map((item, i) => (
             <motion.div key={item.title} variants={itemVariants} className="flex gap-4">
-              <span className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-[#1d6fc4] text-white font-bold text-sm">
+              <span className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-primary text-on-primary font-bold text-sm">
                 {i + 1}
               </span>
               <div>

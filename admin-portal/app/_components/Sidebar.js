@@ -86,7 +86,7 @@ export function Sidebar({ watchlistCount = 0, messagesCount = 0, onNavigate }) {
     <div className="bg-surface-container-lowest border-r border-outline-variant flex flex-col h-full p-4 py-8 shrink-0 w-63 overflow-y-auto">
       <div className="flex flex-col gap-1 w-full">
         <div className="flex items-center gap-2.5 pb-6 pt-1 px-1">
-          <img src="/brand/childmap-icon-256.png" alt="" width={32} height={32} className="size-8 shrink-0" />
+          <img src="/brand/childmap-icon-small-128.png" alt="" width={32} height={32} className="size-8 shrink-0" />
           <p className="text-title-medium tracking-[0.15px] text-on-surface">Childmap</p>
         </div>
 
