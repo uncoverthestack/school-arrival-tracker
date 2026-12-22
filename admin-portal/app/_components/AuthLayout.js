@@ -15,7 +15,7 @@ export function AuthLayout({ children }) {
 
         {/* Logo */}
         <div className="relative flex items-center gap-3">
-          <img src="/brand/childmap-icon-256.png" alt="" width={40} height={40} className="size-10 shrink-0" />
+          <img src="/brand/childmap-icon-small-128.png" alt="" width={40} height={40} className="size-10 shrink-0" />
           <p className="text-title-large text-white">Childmap</p>
         </div>
 

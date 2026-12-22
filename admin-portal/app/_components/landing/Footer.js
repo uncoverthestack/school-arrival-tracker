@@ -1,9 +1,7 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import { SiYoutube, SiInstagram, SiX, SiFacebook, SiTiktok } from 'react-icons/si'
 import { RequestDemoButton } from '../RequestDemoButton'
 import { RollingText } from '../RollingText'
-import logoIcon from '@/public/brand/childmap-icon-256.png'
 
 // TODO: replace with real contact details before launch.
 const CONTACT = {
@@ -24,7 +22,7 @@ const SOCIAL_LINKS = [
 function FooterLinkColumn({ title, children }) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="mb-2 text-xs tracking-widest text-[#5b9fe3] uppercase font-semibold">
+      <div className="mb-2 text-xs tracking-widest text-inverse-primary uppercase font-semibold">
         {title}
       </div>
       {children}
@@ -44,7 +42,7 @@ export function Footer() {
             <p className="mb-8 max-w-sm text-sm leading-relaxed text-white/50 text-pretty">
               Replace the paper logbook with instant gate check-ins, live dashboards, and SMS alerts parents actually see.
             </p>
-            <RequestDemoButton className="group inline-flex w-fit items-center justify-center rounded-full bg-[#1d6fc4] text-white px-8 py-3.5 text-sm font-semibold shadow-sm transition-colors hover:bg-[#1d6fc4]/90 active:scale-[0.97]">
+            <RequestDemoButton className="group inline-flex w-fit items-center justify-center rounded-full bg-primary text-on-primary px-8 py-3.5 text-sm font-semibold shadow-sm transition-colors hover:opacity-90 active:scale-[0.97]">
               <RollingText>Request Demo</RollingText>
             </RequestDemoButton>
           </div>
@@ -77,8 +75,13 @@ export function Footer() {
 
         <div className="flex flex-col items-start justify-between gap-8 pt-10 lg:flex-row lg:items-center">
           <div className="flex items-center gap-3">
-            <Image src={logoIcon} alt="" width={34} height={34} className="size-8.5 shrink-0" />
-            <span className="font-sans text-lg font-bold tracking-tight text-white">Childmap</span>
+            <img
+              src="/brand/childmap-logo-horizontal-dark.svg"
+              alt="Childmap"
+              width={157}
+              height={44}
+              className="h-11 w-auto shrink-0"
+            />
           </div>
 
           <div className="flex items-center gap-3">

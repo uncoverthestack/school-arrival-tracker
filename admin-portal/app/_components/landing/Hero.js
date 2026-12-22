@@ -67,7 +67,7 @@ export function Hero() {
                 <AnimatePresence mode="wait">
                   <motion.span
                     key={ROTATING_WORDS[wordIndex]}
-                    className="inline-block text-[#5b9fe3]"
+                    className="inline-block text-inverse-primary"
                     initial={reduceMotion ? { opacity: 0 } : { y: 12, opacity: 0, filter: 'blur(4px)' }}
                     animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
                     exit={reduceMotion ? { opacity: 0 } : { y: -12, opacity: 0, filter: 'blur(4px)', transition: { duration: 0.15, ease: 'easeIn' } }}
@@ -85,7 +85,7 @@ export function Hero() {
           </motion.p>
 
           <motion.div variants={itemVariants} className="flex flex-col gap-4 sm:flex-row">
-            <RequestDemoButton className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#1d6fc4] text-white px-8 py-3 text-sm font-semibold shadow-sm transition-all hover:bg-[#1d6fc4]/90 active:scale-[0.97]">
+            <RequestDemoButton className="group inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-8 py-3 text-sm font-semibold shadow-sm transition-all hover:opacity-90 active:scale-[0.97]">
               <RollingText>Request Demo</RollingText>
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </RequestDemoButton>
@@ -124,7 +124,7 @@ export function Hero() {
           transition={{ duration: 0.8, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
           className="relative mx-auto mt-20 w-full max-w-4xl"
         >
-          <div className="pointer-events-none absolute -inset-10 rounded-[28px] bg-gradient-to-br from-[#1d6fc4]/25 via-[#14b8a6]/15 to-transparent blur-2xl" />
+          <div className="pointer-events-none absolute -inset-10 rounded-[28px] bg-gradient-to-br from-primary/25 via-tertiary/15 to-transparent blur-2xl" />
           <div data-theme="dark" className="relative">
             <TiltCard tiltStrength={5} className="rounded-lg shadow-2xl">
               <DashboardMockup />

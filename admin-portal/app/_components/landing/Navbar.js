@@ -2,10 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { RequestDemoButton } from '../RequestDemoButton'
 import { RollingText } from '../RollingText'
-import logoIcon from '@/public/brand/childmap-icon-256.png'
 
 const NAV_LINKS = [
   { href: '#features', label: 'Features' },
@@ -38,8 +36,13 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-4 md:px-8">
         <div className="flex items-center justify-between py-4 md:grid md:grid-cols-[1fr_auto_1fr]">
           <Link href="/" className="flex items-center gap-2.5 group md:justify-self-start">
-            <Image src={logoIcon} alt="" width={34} height={34} className="size-8.5 shrink-0" />
-            <span className={`font-bold text-base ${scrolled ? 'text-on-surface' : 'text-white'}`}>Childmap</span>
+            <img
+              src={scrolled ? '/brand/childmap-logo-horizontal.svg' : '/brand/childmap-logo-horizontal-dark.svg'}
+              alt="Childmap"
+              width={143}
+              height={40}
+              className="h-10 w-auto shrink-0"
+            />
           </Link>
 
           <nav className={`hidden md:flex items-center gap-8 text-sm font-medium md:justify-self-center ${scrolled ? 'text-on-surface-variant' : 'text-white/70'}`}>
@@ -57,7 +60,7 @@ export function Navbar() {
             >
               <RollingText>Login</RollingText>
             </Link>
-            <RequestDemoButton className="group inline-flex h-10 items-center rounded-full bg-[#1d6fc4] text-white font-semibold px-6 text-sm shadow-sm hover:bg-[#1d6fc4]/90 transition-all active:scale-[0.97]">
+            <RequestDemoButton className="group inline-flex h-10 items-center rounded-full bg-primary text-on-primary font-semibold px-6 text-sm shadow-sm hover:opacity-90 transition-all active:scale-[0.97]">
               <RollingText>Request Demo</RollingText>
             </RequestDemoButton>
           </div>
