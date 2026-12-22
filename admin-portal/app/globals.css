@@ -490,3 +490,12 @@
     @apply font-sans;
   }
 }
+/* Dashboard background logo: the dark variant has a white tagline. Follows the
+   same rules as the palette — explicit [data-theme] wins, otherwise the OS. */
+.bg-logo-dark { display: none; }
+[data-theme="dark"] .bg-logo-light { display: none; }
+[data-theme="dark"] .bg-logo-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) .theme-auto .bg-logo-light { display: none; }
+  html:not([data-theme]) .theme-auto .bg-logo-dark { display: block; }
+}
