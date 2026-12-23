@@ -45,13 +45,13 @@ export function DashboardShell({ watchlistCount, messagesCount, children }) {
           src="/brand/childmap-logo-stacked-color.png"
           alt=""
           aria-hidden="true"
-          className="bg-logo-light pointer-events-none select-none absolute -bottom-8 -right-8 w-72 lg:w-[30rem] opacity-10"
+          className="bg-logo-light pointer-events-none select-none absolute -bottom-6 -right-6 w-52 md:w-72 lg:w-[30rem] opacity-10"
         />
         <img
           src="/brand/childmap-logo-stacked-color-dark.png"
           alt=""
           aria-hidden="true"
-          className="bg-logo-dark pointer-events-none select-none absolute -bottom-8 -right-8 w-72 lg:w-[30rem] opacity-10"
+          className="bg-logo-dark pointer-events-none select-none absolute -bottom-6 -right-6 w-52 md:w-72 lg:w-[30rem] opacity-10"
         />
         {children}
       </main>

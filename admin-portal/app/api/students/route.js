@@ -2,6 +2,7 @@ import { getSchool } from '@/lib/schools'
 import { getAdminSession } from '@/lib/session'
 import { getStudentsBySchool, countStudentsBySchool, isCodeUnique, createStudent } from '@/lib/repo/students'
 import { findOrCreateParent } from '@/lib/repo/parents'
+import { normalizePhotoUrl, signPhotoUrl } from '@/lib/photos'
 
 async function resolveSchool(request) {
   const session = await getAdminSession()
@@ -76,9 +77,9 @@ export async function POST(request) {
     cardId: cardId ?? studentId,
     code,
     codeYear: currentSchoolYear(),
-    photoUrl: photoUrl ?? null,
+    photoUrl: normalizePhotoUrl(photoUrl ?? null),
     usesBus: !!usesBus,
   })
 
-  return Response.json({ student: { ...student, parent } }, { status: 201 })
+  return Response.json({ student: await signPhotoUrl({ ...student, parent }) }, { status: 201 })
 }

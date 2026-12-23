@@ -44,7 +44,7 @@ export async function GET(request) {
     }
 
     const [allStudents, arrivalsToday] = await Promise.all([
-      getStudentsBySchool(school.id),
+      getStudentsBySchool(school.id, { signPhotos: false }),
       getArrivalRecordsBySchoolAndDate(school.id, today),
     ])
 

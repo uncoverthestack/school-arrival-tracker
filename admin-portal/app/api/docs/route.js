@@ -458,7 +458,7 @@ const spec = {
       post: {
         tags: ['Students'],
         summary: 'Upload a student photo',
-        description: 'Uploads an image file to Supabase Storage and returns its public URL. Use the returned `photoUrl` with `POST /api/students` or `PATCH /api/students/{id}`. Max 5MB, JPEG/PNG/WEBP only. Requires admin session (browser use only — not API-key authenticated).',
+        description: 'Uploads an image file to private storage and returns a signed URL valid for 4 hours (photo URLs returned by other endpoints are signed the same way). Use the returned `photoUrl` with `POST /api/students` or `PATCH /api/students/{id}`. Max 5MB, JPEG/PNG/WEBP only. Requires admin session (browser use only — not API-key authenticated).',
         requestBody: {
           required: true,
           content: {
@@ -514,7 +514,7 @@ const spec = {
                         parentName: { type: 'string', nullable: true },
                         parentEmail: { type: 'string', format: 'email', nullable: true },
                         cardId: { type: 'string', nullable: true },
-                        photoUrl: { type: 'string', format: 'uri', nullable: true, description: 'Must be a public http(s) link (e.g. a Supabase Storage public URL); invalid or blank values are stored as null.' },
+                        photoUrl: { type: 'string', format: 'uri', nullable: true, description: 'An http(s) link — typically the photoUrl returned by POST /api/students/photo; invalid or blank values are stored as null.' },
                         usesBus: { type: 'boolean', nullable: true }
                       }
                     }

@@ -1,6 +1,18 @@
-import { lookupStudent } from '@/app/actions/scan'
+import { lookupStudentForSchool } from '@/lib/gate'
+import { schoolFromApiKey } from '@/lib/gateApiAuth'
+import { checkLimit, scanLimiter } from '@/lib/ratelimit'
 
 export async function POST(request) {
+  const school = await schoolFromApiKey(request)
+  if (!school) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
+  const { allowed } = await checkLimit(scanLimiter, school.id, request)
+  if (!allowed) {
+    return Response.json({ error: 'Too many requests. Slow down.' }, { status: 429 })
+  }
+
   let body
   try {
     body = await request.json()
@@ -8,14 +20,8 @@ export async function POST(request) {
     return Response.json({ error: 'Invalid JSON body' }, { status: 400 })
   }
 
-  const apiKey = request.headers.get('x-api-key')
-  const { code } = body
+  const result = await lookupStudentForSchool(school, body?.code)
 
-  const result = await lookupStudent(code, apiKey)
-
-  if (result.error === 'unauthorized') {
-    return Response.json({ error: 'Unauthorized' }, { status: 401 })
-  }
   if (result.error === 'not_found') {
     return Response.json(result, { status: 404 })
   }

@@ -42,7 +42,7 @@ export async function GET(request) {
     const cutoffLabel = `${String(school.departureCutoffHour).padStart(2, '0')}:${String(school.departureCutoffMinute).padStart(2, '0')}`
 
     const [allStudents, arrivalsToday] = await Promise.all([
-      getStudentsBySchool(school.id),
+      getStudentsBySchool(school.id, { signPhotos: false }),
       getArrivalRecordsBySchoolAndDate(school.id, today),
     ])
 

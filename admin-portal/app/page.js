@@ -70,7 +70,7 @@ async function getDashboardData(schoolId) {
 
   const [school, allStudents, todaysArrivals, classes, classCounts] = await Promise.all([
     getSchoolById(schoolId),
-    getStudentsBySchool(schoolId),
+    getStudentsBySchool(schoolId, { signPhotos: false }),
     getArrivalRecordsBySchoolAndDate(schoolId, today),
     getClassesBySchool(schoolId),
     getStudentCountsByClass(schoolId),

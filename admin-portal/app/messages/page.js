@@ -32,7 +32,7 @@ async function getMessagesData(schoolId, school) {
   const today = new Date().toISOString().split('T')[0]
 
   const [allStudents, arrivalsToday] = await Promise.all([
-    getStudentsBySchool(schoolId),
+    getStudentsBySchool(schoolId, { signPhotos: false }),
     getArrivalRecordsBySchoolAndDate(schoolId, today),
   ])
 

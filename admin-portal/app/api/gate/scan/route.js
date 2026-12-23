@@ -1,10 +1,9 @@
-import { scanCard } from '@/app/actions/scan'
-import { getSchool } from '@/lib/schools'
+import { scanCardForSchool } from '@/lib/gate'
+import { schoolFromApiKey } from '@/lib/gateApiAuth'
 import { checkLimit, scanLimiter } from '@/lib/ratelimit'
 
 export async function POST(request) {
-  const apiKey = request.headers.get('x-api-key')
-  const school = await getSchool(apiKey)
+  const school = await schoolFromApiKey(request)
   if (!school) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 })
   }
@@ -21,13 +20,10 @@ export async function POST(request) {
     return Response.json({ error: 'Invalid JSON body' }, { status: 400 })
   }
 
-  const { cardId, type = 'arrival' } = body
+  const { cardId, type = 'arrival' } = body ?? {}
 
-  const result = await scanCard(cardId, type)
+  const result = await scanCardForSchool(school, cardId, type)
 
-  if (result.error === 'unauthorized') {
-    return Response.json({ error: 'Unauthorized' }, { status: 401 })
-  }
   if (result.error === 'not_found') {
     return Response.json(result, { status: 404 })
   }

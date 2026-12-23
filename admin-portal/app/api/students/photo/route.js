@@ -1,6 +1,7 @@
 import { randomBytes } from 'crypto'
 import { getAdminSession } from '@/lib/session'
 import { supabase } from '@/lib/supabase'
+import { signedUrlForPath } from '@/lib/photos'
 
 const ALLOWED_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
 const MAX_BYTES = 5 * 1024 * 1024
@@ -41,7 +42,14 @@ export async function POST(request) {
     return Response.json({ error: 'Upload failed. Try again.' }, { status: 500 })
   }
 
-  const { data } = supabase.storage.from('student-photos').getPublicUrl(path)
+  // The bucket is private: hand back a short-lived signed URL for the preview.
+  // When the student is saved, normalizePhotoUrl() stores the stable reference.
+  let photoUrl
+  try {
+    photoUrl = await signedUrlForPath(path)
+  } catch {
+    return Response.json({ error: 'Upload failed. Try again.' }, { status: 500 })
+  }
 
-  return Response.json({ photoUrl: data.publicUrl }, { status: 201 })
+  return Response.json({ photoUrl }, { status: 201 })
 }
