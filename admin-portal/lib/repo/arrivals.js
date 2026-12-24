@@ -1,6 +1,7 @@
 import { eq, and, desc, sql } from 'drizzle-orm'
 import { db } from '../db'
 import { arrivals, students } from '../schema'
+import { signPhotoUrls } from '../photos'
 
 export async function getTodayArrivalByStudent(studentId, type, date) {
   const [row] = await db.select({ id: arrivals.id, scannedAt: arrivals.scannedAt })
@@ -47,7 +48,7 @@ export async function getArrivalsBySchoolAndDate(schoolId, date, { limit } = {})
   if (limit) q = q.limit(limit)
 
   const rows = await q
-  return rows.map(r => ({
+  return signPhotoUrls(rows.map(r => ({
     id:           r.id,
     type:         r.type,
     scannedAt:    r.scannedAt,
@@ -58,7 +59,7 @@ export async function getArrivalsBySchoolAndDate(schoolId, date, { limit } = {})
     studentClass: r.studentClass ?? '—',
     studentId:    r.studentId ?? null,
     photoUrl:     r.photoUrl ?? null,
-  }))
+  })))
 }
 
 export async function countArrivalsToday(schoolId, date) {

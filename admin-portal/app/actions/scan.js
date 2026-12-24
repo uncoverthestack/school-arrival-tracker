@@ -1,87 +1,29 @@
 'use server'
 
-import { notifyParent } from '@/lib/notify'
-import { getSchool } from '@/lib/schools'
-import { findStudentByIdentifier } from '@/lib/repo/students'
-import { getTodayArrivalByStudent, createArrival } from '@/lib/repo/arrivals'
-import { deriveCodePrefix } from '@/lib/codePrefix'
+import { getAdminSession } from '@/lib/session'
+import { getSchoolById } from '@/lib/repo/schools'
+import { getFaceDescriptorsForSchool, lookupStudentForSchool, scanCardForSchool } from '@/lib/gate'
 
-function sanitizeId(cardId) {
-  return String(cardId ?? '').trim().replace(/[^a-zA-Z0-9\-]/g, '').slice(0, 50)
+// Server actions are public POST endpoints, so the school must come from
+// something the browser can't forge: the signed admin session cookie set at
+// login. The school must also still be active — a suspended or unpaid school's
+// session stops working at the gate immediately, not when the cookie expires.
+async function resolveSchool() {
+  const session = await getAdminSession()
+  if (!session.schoolId) return null
+  const school = await getSchoolById(session.schoolId)
+  if (!school || school.status !== 'active') return null
+  return school
 }
 
-function toStudentInfo(student) {
-  return {
-    name: student.name,
-    studentClass: student.studentClass,
-    studentId: student.studentId,
-    photoUrl: student.photoUrl ?? null,
-  }
+export async function getFaceDescriptors() {
+  return getFaceDescriptorsForSchool(await resolveSchool())
 }
 
-export async function lookupStudent(code, schoolKey) {
-  const safeId = sanitizeId(code)
-  if (!safeId) return { error: 'invalid_input' }
-
-  const school = await getSchool(schoolKey)
-  if (!school) return { error: 'unauthorized' }
-
-  const student = await findStudentByIdentifier(safeId, school.id)
-  if (!student) return { error: 'not_found', cardId: code }
-
-  return { student: toStudentInfo(student), codePrefix: school.codePrefix ?? deriveCodePrefix(school.name) }
+export async function lookupStudent(code) {
+  return lookupStudentForSchool(await resolveSchool(), code)
 }
 
-export async function scanCard(cardId, type, schoolKey) {
-  if (!cardId || !['arrival', 'departure'].includes(type)) {
-    return { error: 'invalid_input' }
-  }
-
-  const safeId = sanitizeId(cardId)
-  if (!safeId) return { error: 'invalid_input' }
-
-  const school = await getSchool(schoolKey)
-  if (!school) return { error: 'unauthorized' }
-
-  const student = await findStudentByIdentifier(safeId, school.id)
-  if (!student) return { error: 'not_found', cardId }
-
-  // Check-in is withheld until the parent has confirmed their own phone via
-  // the SMS OTP flow (/api/register + /api/verify) — otherwise a mistyped
-  // or unverified number could silently be trusted for pickup notifications.
-  if (!student.parent?.phoneVerified) {
-    return {
-      error: 'unverified',
-      student: toStudentInfo(student),
-      message: `${student.name}'s parent hasn't verified their phone yet — check-in is blocked until they do`,
-    }
-  }
-
-  const today = new Date().toISOString().split('T')[0]
-  const existing = await getTodayArrivalByStudent(student.id, type, today)
-  const studentInfo = toStudentInfo(student)
-
-  if (existing) {
-    const time = new Date(existing.scannedAt).toLocaleTimeString('en-GB', {
-      hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos',
-    })
-    return { duplicate: true, student: studentInfo, time, message: `Already checked in at ${time}` }
-  }
-
-  await createArrival({ studentId: student.id, schoolId: school.id, type, date: today })
-
-  const time = new Date().toLocaleTimeString('en-GB', {
-    hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos',
-  })
-
-  if (student.parent?.phone) {
-    notifyParent(student.parent.phone, student.name, type, time).catch(console.error)
-  }
-
-  return {
-    success: true,
-    student: studentInfo,
-    time,
-    message: `${type === 'arrival' ? 'Arrived' : 'Departed'} at ${time} — parent notified`,
-  }
+export async function scanCard(cardId, type) {
+  return scanCardForSchool(await resolveSchool(), cardId, type)
 }

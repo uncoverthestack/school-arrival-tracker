@@ -1,6 +1,7 @@
 import { getAdminSession } from '@/lib/session'
 import { countStudentsBySchool, isCodeUnique, createStudent } from '@/lib/repo/students'
 import { findOrCreateParent } from '@/lib/repo/parents'
+import { normalizePhotoUrl } from '@/lib/photos'
 
 const MAX_ROWS = 1000
 
@@ -25,7 +26,7 @@ function sanitizePhotoUrl(value) {
   if (!trimmed) return null
   try {
     const parsed = new URL(trimmed)
-    return ['http:', 'https:'].includes(parsed.protocol) ? trimmed : null
+    return ['http:', 'https:'].includes(parsed.protocol) ? normalizePhotoUrl(trimmed) : null
   } catch {
     return null
   }

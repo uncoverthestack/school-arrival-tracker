@@ -3,6 +3,7 @@ import { getStudentById, updateStudent, deleteStudent, isCodeUnique } from '@/li
 import { findOrCreateParent } from '@/lib/repo/parents'
 import { deleteVerificationsByStudent } from '@/lib/repo/verifications'
 import { deleteArrivalsByStudent } from '@/lib/repo/arrivals'
+import { normalizePhotoUrl, signPhotoUrl } from '@/lib/photos'
 
 function currentSchoolYear() {
   const now = new Date()
@@ -43,7 +44,7 @@ export async function PATCH(request, { params }) {
   const updates = {}
 
   if (name) updates.name = String(name).trim().slice(0, 100)
-  if (photoUrl !== undefined) updates.photoUrl = photoUrl || null
+  if (photoUrl !== undefined) updates.photoUrl = normalizePhotoUrl(photoUrl || null)
   if (usesBus !== undefined) updates.usesBus = !!usesBus
   if (faceDescriptor !== undefined) {
     updates.faceDescriptor = faceDescriptor ? JSON.stringify(Array.from(faceDescriptor)) : null
@@ -73,7 +74,7 @@ export async function PATCH(request, { params }) {
   const rotated = 'code' in updates
   const updated = await getStudentById(id, session.schoolId)
 
-  return Response.json({ student: updated, codeRotated: rotated })
+  return Response.json({ student: await signPhotoUrl(updated), codeRotated: rotated })
 }
 
 export async function DELETE(_request, { params }) {

@@ -3,13 +3,21 @@ import { SiYoutube, SiInstagram, SiX, SiFacebook, SiTiktok } from 'react-icons/s
 import { RequestDemoButton } from '../RequestDemoButton'
 import { RollingText } from '../RollingText'
 
-// Only Instagram has a real account so far — the rest stay href="#" until they exist.
+// Leave a field null to hide it — never ship a placeholder. Fill in the real
+// address and phone number to show them.
+const CONTACT = {
+  address: null,
+  email: 'hello@childmap.org',
+  phone: null,
+}
+
+// Add a url when the account exists; links without one aren't shown.
 const SOCIAL_LINKS = [
-  { name: 'YouTube', Icon: SiYoutube, url: '#' },
+  { name: 'YouTube', Icon: SiYoutube, url: null },
   { name: 'Instagram', Icon: SiInstagram, url: 'https://www.instagram.com/childmap_technologies?utm_source=qr' },
-  { name: 'X', Icon: SiX, url: '#' },
-  { name: 'Facebook', Icon: SiFacebook, url: '#' },
-  { name: 'TikTok', Icon: SiTiktok, url: '#' },
+  { name: 'X', Icon: SiX, url: null },
+  { name: 'Facebook', Icon: SiFacebook, url: null },
+  { name: 'TikTok', Icon: SiTiktok, url: null },
 ]
 
 function FooterLinkColumn({ title, children }) {
@@ -40,7 +48,7 @@ export function Footer() {
             </RequestDemoButton>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 md:grid-cols-3 lg:col-span-7 lg:pl-8">
+          <div className="grid grid-cols-2 gap-8 md:grid-cols-4 lg:col-span-7 lg:pl-8">
             <FooterLinkColumn title="PRODUCT">
               <a href="#features" className="text-sm text-white/50 hover:text-white transition-colors">Features</a>
               <a href="#why-us" className="text-sm text-white/50 hover:text-white transition-colors">Why Childmap</a>
@@ -57,6 +65,12 @@ export function Footer() {
               <Link href="/login" className="text-sm text-white/50 hover:text-white transition-colors">Login</Link>
               <Link href="/signup" className="text-sm text-white/50 hover:text-white transition-colors">Create Account</Link>
             </FooterLinkColumn>
+
+            <FooterLinkColumn title="CONTACT">
+              {CONTACT.address && <span className="text-sm text-white/50">{CONTACT.address}</span>}
+              {CONTACT.email && <a href={`mailto:${CONTACT.email}`} className="text-sm text-white/50 hover:text-white transition-colors">{CONTACT.email}</a>}
+              {CONTACT.phone && <a href={`tel:${CONTACT.phone.replace(/\s+/g, '')}`} className="text-sm text-white/50 hover:text-white transition-colors">{CONTACT.phone}</a>}
+            </FooterLinkColumn>
           </div>
         </div>
 
@@ -72,7 +86,7 @@ export function Footer() {
           </div>
 
           <div className="flex items-center gap-3">
-            {SOCIAL_LINKS.map(s => (
+            {SOCIAL_LINKS.filter(s => s.url).map(s => (
               <a
                 key={s.name}
                 href={s.url}

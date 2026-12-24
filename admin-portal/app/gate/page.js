@@ -1,25 +1,16 @@
-'use client'
-
-import { useState, useEffect } from 'react'
+import { redirect } from 'next/navigation'
+import { getAdminSession } from '@/lib/session'
+import { getSchoolById } from '@/lib/repo/schools'
 import { GateScanner } from './GateScanner'
 
-export default function GatePage() {
-  const [schoolKey, setSchoolKey] = useState('')
+// The kiosk records arrivals and texts parents, so it needs the same admin
+// login as the dashboard. Its server actions re-check the session on every call.
+export default async function GatePage() {
+  const session = await getAdminSession()
+  if (!session.schoolId) redirect('/login?next=/gate')
 
-  // window/document only exist client-side, so the school key can't be part
-  // of the initial state — it has to be read after mount.
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    const keyFromUrl = params.get('key') ?? ''
+  const school = await getSchoolById(session.schoolId)
+  if (!school || school.status !== 'active') redirect('/login?next=/gate')
 
-    const cookieKey = document.cookie
-      .split('; ')
-      .find(row => row.startsWith('school-key='))
-      ?.split('=')[1] ?? ''
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSchoolKey(decodeURIComponent(keyFromUrl || cookieKey))
-  }, [])
-
-  return <GateScanner schoolKey={schoolKey} />
+  return <GateScanner />
 }

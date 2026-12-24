@@ -42,10 +42,16 @@ export function DashboardShell({ watchlistCount, messagesCount, children }) {
 
       <main className="relative flex-1 flex flex-col gap-8 px-4 pt-20 pb-8 lg:px-10 lg:py-8 min-w-0 overflow-hidden">
         <img
-          src="/images/mascot.png"
+          src="/brand/childmap-logo-stacked-color.png"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none select-none absolute -bottom-16 -right-16 w-80 lg:w-[28rem] opacity-10"
+          className="bg-logo-light pointer-events-none select-none absolute -bottom-6 -right-6 w-52 md:w-72 lg:w-[30rem] opacity-10"
+        />
+        <img
+          src="/brand/childmap-logo-stacked-color-dark.png"
+          alt=""
+          aria-hidden="true"
+          className="bg-logo-dark pointer-events-none select-none absolute -bottom-6 -right-6 w-52 md:w-72 lg:w-[30rem] opacity-10"
         />
         {children}
       </main>

@@ -1,6 +1,7 @@
 import { eq, and, or, isNotNull, asc, sql } from 'drizzle-orm'
 import { db } from '../db'
 import { students, parents } from '../schema'
+import { signPhotoUrl, signPhotoUrls } from '../photos'
 
 // Reshapes a { students, parents } leftJoin row into a flat student object
 // with a nested `parent` (or null if the student has no parent on file).
@@ -12,16 +13,19 @@ function studentWithParentQuery() {
   return db.select().from(students).leftJoin(parents, eq(students.parentId, parents.id))
 }
 
-export async function getStudentsBySchool(schoolId) {
+// signPhotos: false for background jobs that never display photos — skips the
+// storage round-trip that turns stored references into signed URLs.
+export async function getStudentsBySchool(schoolId, { signPhotos = true } = {}) {
   const rows = await studentWithParentQuery().where(eq(students.schoolId, schoolId)).orderBy(asc(students.name))
-  return rows.map(withParent)
+  const list = rows.map(withParent)
+  return signPhotos ? signPhotoUrls(list) : list
 }
 
 export async function getStudentById(id, schoolId) {
   const clauses = [eq(students.id, id)]
   if (schoolId) clauses.push(eq(students.schoolId, schoolId))
   const [row] = await studentWithParentQuery().where(and(...clauses)).limit(1)
-  return row ? withParent(row) : null
+  return row ? signPhotoUrl(withParent(row)) : null
 }
 
 // Matches card_id, student_id, or 6-digit code — the three identifiers the gate accepts
@@ -36,12 +40,12 @@ export async function findStudentByIdentifier(identifier, schoolId) {
       )
     ))
     .limit(1)
-  return row ? withParent(row) : null
+  return row ? signPhotoUrl(withParent(row)) : null
 }
 
 export async function getStudentByCode(code) {
   const [row] = await studentWithParentQuery().where(eq(students.code, code)).limit(1)
-  return row ? withParent(row) : null
+  return row ? signPhotoUrl(withParent(row)) : null
 }
 
 export async function isCodeUnique(code) {
@@ -81,7 +85,7 @@ export async function deleteStudent(id) {
 }
 
 export async function getEnrolledFaceDescriptors(schoolId) {
-  return db.select({
+  const rows = await db.select({
     id: students.id,
     name: students.name,
     code: students.code,
@@ -92,6 +96,7 @@ export async function getEnrolledFaceDescriptors(schoolId) {
   })
   .from(students)
   .where(and(eq(students.schoolId, schoolId), isNotNull(students.faceDescriptor)))
+  return signPhotoUrls(rows)
 }
 
 export async function getStudentIdsBySchool(schoolId) {
